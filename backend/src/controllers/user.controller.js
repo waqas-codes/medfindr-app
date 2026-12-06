@@ -1,0 +1,36 @@
+import asyncHandler from "../utils/asyncHandler.js";
+import { apiResponse } from "../utils/apiResponse.js";
+import { apiError } from "../utils/apiError.js";
+import { User } from "../models/user.model.js";
+
+const userRegistration = asyncHandler( async(req, res) => {
+
+    const {fullName, email, password, role, address, phone,} = req.body
+
+    if([fullName, email, password, role, address, phone].some((field) => field?.trim() == "")) {
+        throw new apiError(400, "All feilds are required")
+    }
+
+    const existUser = await User.findOne({email})
+
+    if(existUser){
+        throw new apiError(409, "user with email is already exist")
+    }
+
+    const user = await User.create({
+        fullName,
+        email,
+        password,
+        role,
+        address,
+        phone
+    })
+
+    // const createdUser = await User.findById(user._id).select("-password -refreshToken")
+
+    return res.status(201).json(
+        new apiResponse(201, user, "user registered successfully")
+    )
+}) 
+
+export { userRegistration}

@@ -1,5 +1,5 @@
-import mongoose, {mongo, Schema} from 'mongoose'
-
+import mongoose, {Schema} from 'mongoose'
+import bycrypt from 'bcrypt'
 const userSchema = Schema({
     fullName: {
         type: String,
@@ -31,5 +31,11 @@ const userSchema = Schema({
         required: true,
     }
 }, {timestamps: true})
+
+userSchema.pre("save", async function() {
+    if(!this.isModified("password")) return;
+    
+    this.password = await bycrypt(this.password, 10)
+})
 
 export const User = mongoose.model("User", userSchema)

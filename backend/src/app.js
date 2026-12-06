@@ -14,6 +14,11 @@ app.use(express.json({ limit: '16kb' }));
 app.use(express.urlencoded({ extended: true, limit: '16kb' }));
 app.use(cookieParser());
 
+
+// import routes 
+import userRouter from './routes/user.router.js'
+
+
 app.get('/api/v1/healthcheck', (_req, res) => {
   res.status(200).json({
     success: true,
