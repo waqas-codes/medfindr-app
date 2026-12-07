@@ -5,6 +5,7 @@ import connectDB from './config/db.js';
 const PORT = process.env.PORT || 8000;
 
 const startServer = async () => {
+  console.log("hello",process.env.MONGODB_URI)
   try {
     if (process.env.MONGODB_URI) {
       await connectDB();
