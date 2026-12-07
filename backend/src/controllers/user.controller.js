@@ -37,4 +37,36 @@ const userRegistration = asyncHandler( async(req, res) => {
     )
 }) 
 
-export { userRegistration}
+const login = asyncHandler( async(req, res) => {
+    const {email, password} = req.body;
+
+    if(!email || !password) {
+        throw new apiError(403, "email or password are required!")
+    }
+
+    const user = await User.findOne({email})
+    if(!user){
+        throw new apiError(404, "user not found with this email")
+    }
+    const isPassworValid = await user.isPasswordCorrect(password)
+
+    if(!isPassworValid) {
+        throw new apiError(401, "Invalid credentials")
+    }
+
+    const loggedInUser = await User.findById(user._id).select("-password")
+
+    // const options = {
+    //     httpOnly: true,
+    //     secure: true
+    // }
+
+    res.status(200).json(
+        new apiResponse(200, loggedInUser, "user logged In successfully")
+    )
+})
+
+export { 
+    userRegistration,
+    login
+}
