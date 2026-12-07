@@ -5,13 +5,15 @@ import { User } from "../models/user.model.js";
 
 const userRegistration = asyncHandler( async(req, res) => {
 
-    const {fullName, email, password, role, address, phone,} = req.body
+    const {fullName, email, password, role, address, phone} = req.body
 
-    if([fullName, email, password, role, address, phone].some((field) => field?.trim() == "")) {
+    if([fullName, email, password, role, address, phone].some((field) => !field || field?.trim() == "")) {
         throw new apiError(400, "All feilds are required")
     }
 
-    const existUser = await User.findOne({email})
+    const existUser = await User.findOne({
+    $or: [{ email }, { phone }]
+})
 
     if(existUser){
         throw new apiError(409, "user with email is already exist")
@@ -26,10 +28,12 @@ const userRegistration = asyncHandler( async(req, res) => {
         phone
     })
 
-    // const createdUser = await User.findById(user._id).select("-password -refreshToken")
-
+    const createdUser = await User.findById(user._id).select("-password -refreshToken")
+    if(!createdUser) {
+        throw new apiError(404, "User not found after registration")
+    }
     return res.status(201).json(
-        new apiResponse(201, user, "user registered successfully")
+        new apiResponse(201, createdUser, "user registered successfully")
     )
 }) 
 

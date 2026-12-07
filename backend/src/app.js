@@ -16,9 +16,9 @@ app.use(cookieParser());
 
 
 // import routes 
-import userRouter from './routes/user.router.js'
+import router from './routes/user.router.js'
 
-app.use("/user", userRouter)
+app.use("/user", router)
 
 app.get('/api/v1/healthcheck', (_req, res) => {
   res.status(200).json({
