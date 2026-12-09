@@ -3,19 +3,36 @@ import { apiResponse } from "../utils/apiResponse.js";
 import { apiError } from "../utils/apiError.js";
 import { User } from "../models/user.model.js";
 
-const userRegistration = asyncHandler( async(req, res) => {
 
-    const {fullName, email, password, role, address, phone} = req.body
+const generateAccessAndRefreshToken = async (userId) => {
 
-    if([fullName, email, password, role, address, phone].some((field) => !field || field?.trim() == "")) {
+    try {
+        const user = await User.findById(userId)
+        const accessToken = user.generateAccessToken()
+        const refreshToken = user.generateRefreshToken()
+
+        user.refreshToken = refreshToken;
+        await user.save({ validateBeforeSave: false })
+
+        return { refreshToken, accessToken }
+    } catch (error) {
+        throw new apiError(500, error.message)
+    }
+}
+
+const userRegistration = asyncHandler(async (req, res) => {
+
+    const { fullName, email, password, role, address, phone } = req.body
+
+    if ([fullName, email, password, role, address, phone].some((field) => !field || field?.trim() == "")) {
         throw new apiError(400, "All feilds are required")
     }
 
     const existUser = await User.findOne({
-    $or: [{ email }, { phone }]
-})
+        $or: [{ email }, { phone }]
+    })
 
-    if(existUser){
+    if (existUser) {
         throw new apiError(409, "user with email is already exist")
     }
 
@@ -29,44 +46,78 @@ const userRegistration = asyncHandler( async(req, res) => {
     })
 
     const createdUser = await User.findById(user._id).select("-password -refreshToken")
-    if(!createdUser) {
+    if (!createdUser) {
         throw new apiError(404, "User not found after registration")
     }
     return res.status(201).json(
         new apiResponse(201, createdUser, "user registered successfully")
     )
-}) 
+})
 
-const login = asyncHandler( async(req, res) => {
-    const {email, password} = req.body;
+const login = asyncHandler(async (req, res) => {
+    const { email, password } = req.body;
 
-    if(!email || !password) {
+    if (!email || !password) {
         throw new apiError(403, "email or password are required!")
     }
 
-    const user = await User.findOne({email})
-    if(!user){
+    const user = await User.findOne({ email })
+    if (!user) {
         throw new apiError(404, "user not found with this email")
     }
     const isPassworValid = await user.isPasswordCorrect(password)
 
-    if(!isPassworValid) {
+    if (!isPassworValid) {
         throw new apiError(401, "Invalid credentials")
     }
 
-    const loggedInUser = await User.findById(user._id).select("-password")
+    const { refreshToken, accessToken } = await generateAccessAndRefreshToken(user._id)
 
-    // const options = {
-    //     httpOnly: true,
-    //     secure: true
-    // }
+    const loggedInUser = await User.findById(user._id).select("-password -refreshToken")
 
-    res.status(200).json(
-        new apiResponse(200, loggedInUser, "user logged In successfully")
-    )
+    const options = {
+        httpOnly: true,
+        secure: true
+    }
+
+    res.status(200)
+        .cookie("accessToken", accessToken, options)
+        .cookie("refreshToken", refreshToken, options)
+        .json(
+            new apiResponse(200, loggedInUser, accessToken)
+        )
 })
 
-export { 
+const logout = asyncHandler(async (req, res) => {
+
+    await User.findByIdAndUpdate(
+        req.user._id,
+        {
+            $unset: {
+                refreshToken: 1
+            }
+        },
+        {
+            new: true
+        }
+    )
+
+    const options = {
+        httpOnly: true,
+        secure: true
+    }
+
+    return res.status(200)
+        .clearCookie("refreshToken", refreshToken, options)
+        .clearCookie("accessToken", accessToken, options)
+        .json(
+            new apiResponse(200, {}, "user logged out successfully")
+        )
+
+})
+
+export {
     userRegistration,
-    login
+    login,
+    logout
 }
