@@ -89,7 +89,6 @@ const login = asyncHandler(async (req, res) => {
 })
 
 const logout = asyncHandler(async (req, res) => {
-
     await User.findByIdAndUpdate(
         req.user._id,
         {
@@ -98,7 +97,7 @@ const logout = asyncHandler(async (req, res) => {
             }
         },
         {
-            new: true
+            returnDocument: 'after'
         }
     )
 
@@ -108,8 +107,8 @@ const logout = asyncHandler(async (req, res) => {
     }
 
     return res.status(200)
-        .clearCookie("refreshToken", refreshToken, options)
-        .clearCookie("accessToken", accessToken, options)
+        .clearCookie("refreshToken", options)
+        .clearCookie("accessToken", options)
         .json(
             new apiResponse(200, {}, "user logged out successfully")
         )
