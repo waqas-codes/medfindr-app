@@ -117,20 +117,114 @@ const logout = asyncHandler(async (req, res) => {
 
 const getCurrentUser = asyncHandler(async (req, res) => {
     return res.status(200)
-    .json(
-        new apiResponse(200, req.user, "user fetched successfully")
-    )
-    
+        .json(
+            new apiResponse(200, req.user, "user fetched successfully")
+        )
+
 })
 
-// const updateAccountDetail = asyncHandler(async (req, res) => {
+const updateAccountDetail = asyncHandler(async (req, res) => {
+    const { fullName } = req.body
 
-// })
+    if (!fullName) {
+        throw new apiError(400, "field is required")
+    }
+
+    const user = await User.findByIdAndUpdate(
+        req.user?._id,
+        {
+            $set: {
+                fullName
+            }
+        },
+        {
+            new: true
+        }
+    ).select("-password")
+
+    if (!user) {
+        throw new apiError(500, "failed to update user")
+    }
+    return res.status(200)
+        .json(
+            new apiResponse(200, user, "user updated successfully")
+        )
+})
+
+const changePassword = asyncHandler( async (req, res) => {
+    const {oldPassword, newPassword} = req.body
+
+    if(!oldPassword || !newPassword) {
+        throw new apiError(400, "Fileds are required")
+    }
+    
+    const user = await User.findById(req.user?._id)
+    // if(!user){
+    //     throw new apiError(400, "User not found!")
+    // }
+
+    const isPasswordCorrect = await user.isPasswordCorrect(oldPassword)
+
+    if(!isPasswordCorrect){
+        throw new apiError(400, "incorrect old password")
+    }
+
+    user.password = newPassword
+    await user.save({validateBeforeSave: false})
+
+    return res.status(200)
+    .json(
+        new apiResponse(200, {}, "passowrd changed successfully")
+    )
+})
+
+const refreshAccessToken = asyncHandler( async(req, res) => {
+    const {incomingRefreshToken} = req.cookies.refreshToken || req.body.refreshToken;
+
+    if(!incomingRefreshToken){
+        throw new apiError(401, "unauthorized request")
+    }
+
+    try {
+        const decodedToken = jwt.verify(
+            incomingRefreshToken,
+            process.env.REFRESH_TOKEN_SECRET
+        )
+
+        const user = await User.findById(decodedToken?._id)
+        if(!user){
+            throw new apiError(401, "invalid refresh token")
+        }
+
+        if(incomingRefreshToken !== user?.refreshToken){
+            throw new apiError(401, "refresh token is expired or used")
+        }
+
+        options = {
+            httpOnly: true,
+            secure: true
+        }
+
+        const {accessToken, newRefreshToken} = generateAccessAndRefreshToken(user._id)
+
+        return res.status(200)
+        .cookie("accessToken", accessToken, options)
+        .cookie("refreshToken", refreshToken, options)
+        .json(
+            new apiResponse(200, {accessToken, refreshToken: newRefreshToken}, "access token refreshed")
+        )
+    } catch (error) {
+        throw new apiError(401, error?.message || "invalid refresh token ")
+    }
+})
+
 
 export {
     userRegistration,
     login,
     logout,
     getCurrentUser,
-
+    updateAccountDetail,
+    changePassword,
+    refreshAccessToken
 }
