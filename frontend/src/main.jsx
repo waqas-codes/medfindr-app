@@ -1,11 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
 import './index.css';
+import App from './App';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <main className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900">
-      <h1 className="text-2xl font-semibold tracking-tight">MediFindr</h1>
-    </main>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
   </StrictMode>
 );
