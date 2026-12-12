@@ -2,7 +2,7 @@ import mongoose, { Schema } from "mongoose";
 
 const pharmacySchema = Schema({
 
-    Owner: {
+    owner: {
         type: Schema.Types.ObjectId,
         ref: "User",
         required: true
@@ -12,28 +12,38 @@ const pharmacySchema = Schema({
         required: true,
         trim: true
     },
-    email: {
+    pharmacyEmail: {
         type: String,
         required: true,
         unique: true,
         trim: true,
-        lowercase
+        lowercase: true
     },
-    phone: {
+    pharmacyPhone: {
         type: String,
         required: true,
         trim: true
     },
     address: {
         type: String,
-        unique: true,
         required: true
+    },
+    city: {
+        type: String,
+        required: true,
+        trim: true
+    },
+
+    province: {
+        type: String,
+        required: true,
+        trim: true
     },
     location: {
         type: {
             type: String,
             enum: ["Point"],
-            default: ["Point"],
+            default: "point",
             required: true
         },
         coordinates: {
@@ -80,14 +90,10 @@ const pharmacySchema = Schema({
     openingHours: [
         {
             day: {
+                type: String,
                 enum: [
-                    "Monday",
-                    "Tuesday",
-                    "Wednesday",
-                    "Thursday",
-                    "Friday",
-                    "Saturday",
-                    "Sunday"
+                    "Monday", "Tuesday", "Wednesday",
+                    "Thursday", "Friday", "Saturday", "Sunday"
                 ],
                 required: true
             },
@@ -112,5 +118,5 @@ const pharmacySchema = Schema({
 
 }, { timestamps: true })
 
-pharmacySchema.index({location: "2dsphere"});
+pharmacySchema.index({ location: "2dsphere" });
 export const Pharmacy = mongoose.model("Pharmacy", pharmacySchema)

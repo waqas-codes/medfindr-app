@@ -25,10 +25,12 @@ const userSchema = Schema({
     },
     role: {
         type: String,
+        enum: ["customer", "pharmacyOwner", "admin"],
         required: true
     },
     address: {
         type: String,
+        
         required: true,
     },
     refreshToken: {
