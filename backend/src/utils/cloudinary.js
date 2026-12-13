@@ -1,0 +1,35 @@
+import fs from "fs"
+import {v2 as cloudinary} from 'cloudinary'
+
+dotenv.config({
+    path: '../.env'
+})
+
+console.log("cloudinary API key",
+    process.env.CLOUDINARY_API_KEY ? "loaded" : "NOR LOADED"
+)
+
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.cloudinary,
+    api_secret: CLOUDINARY_API_SECRET
+})
+
+const uploadOnCloudinary = async (localFilePath) => {
+    try {
+        
+    } catch (error) {
+        if(localFilePath && fs.existsSync(localFilePath)){
+            fs.unlinkSync(localFilePath)
+        }
+
+        console.log("cloudinary error: ", error)
+
+        return null
+    }
+
+};
+
+export {
+    uploadOnCloudinary
+}
