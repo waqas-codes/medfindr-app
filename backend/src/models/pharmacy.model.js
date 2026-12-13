@@ -43,7 +43,7 @@ const pharmacySchema = Schema({
         type: {
             type: String,
             enum: ["Point"],
-            default: "point",
+            default: "Point",
             required: true
         },
         coordinates: {

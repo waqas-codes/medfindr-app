@@ -1,58 +1,155 @@
 import asyncHandler from "../utils/asyncHandler";
 import { apiError } from "../utils/apiError";
 import { apiResponse } from "../utils/apiResponse";
-import {Pharmacy} from '../models/pharmacy.model.js'
+import { Pharmacy } from '../models/pharmacy.model.js'
+import { User } from '../models/user.model.js'
+import uploadOnCloudinary from '../utils/cloudinary.js'
 
-const registerPharmacy = asyncHandler( async(req, res) => {
+const registerPharmacy = asyncHandler(async (req, res) => {
+    const ownerId = req.user._id;
+
+    if (!ownerId) {
+        throw new apiError(401, "user not found")
+    }
+
+    const {
+        pharmacyName,
+        pharmacyEmail,
+        pharmacyPhone,
+        address,
+        city,
+        province,
+        longitude,
+        latitude,
+        licenseNumber
+    } = req.body
+
+    if ([pharmacyName,
+        pharmacyEmail,
+        pharmacyPhone,
+        address,
+        city,
+        province,
+        longitude,
+        latitude,
+        licenseNumber].some(field => field === undefined || field === null || field === "")) {
+        throw new apiError(400, "All fields are required")
+    }
+
+    const existingOwnerPharmacy = await Pharmacy.findOne({
+        owner: ownerId
+    });
+
+    if (existingOwnerPharmacy) {
+        throw new apiError(409, "You have already registered a pharmacy");
+    }
+
+    const existPharmacy = await Pharmacy.findOne({
+        $or: [
+            { pharmacyEmail: pharmacyEmail.toLowerCase().trim() },
+            { licenseNumber: licenseNumber.trim() }
+        ]
+    })
+
+    if (existPharmacy) {
+        throw new apiError(409, "pharmacy email or license is already exist")
+    }
+
+    const longitudeValue = Number(longitude)
+    const latitudeValue = Number(latitude)
+
+    if (
+        !Number.isFinite(longitudeValue) ||
+        !Number.isFinite(latitudeValue) ||
+        longitudeValue < -180 ||
+        longitudeValue > 180 ||
+        latitudeValue < -90 ||
+        latitudeValue > 90
+    ) {
+        throw new apiError(400, "Invalid longitude or latitude");
+    }
+
+    if (!req.file?.path) {
+        throw new apiError(400, "pharmacy license document is required")
+    }
+
+    const uploadFile = await uploadOnCloudinary(req.file.path)
+
+    if (!uploadFile){
+        throw new apiError(500, "license document upload failed")
+    }
+
+    const pharmacy = await Pharmacy.create({
+        owner: ownerId,
+        pharmacyName: pharmacyName.trim(),
+        pharmacyEmail: pharmacyEmail.toLowerCase().trim(),
+        pharmacyPhone: pharmacyPhone.trim(),
+        address: address.trim(),
+        city: city.trim(),
+        provice: province.trim(),
+
+        location: {
+            type: "Point",
+            coordinates: [longitudeValue, latitudeValue]
+        },
+
+        licenseNumber: licenseNumber.trim(),
+        licenseDocument: uploadFile.secure_url,
+        status: "pending"
+    })
+
+    return res.status(201)
+    .json(
+        new apiResponse(201, pharmacy, "pharmacy registered successfully")
+    )
+})
+
+const loginPharmacy = asyncHandler(async (req, res) => {
 
 })
 
-const loginPharmacy = asyncHandler( async(req, res) => {
+const updatePharmacyDetail = asyncHandler(async (req, res) => {
 
 })
 
-const updatePharmacyDetail = asyncHandler( async(req, res) => {
+const updatePharmcyLocation = asyncHandler(async (req, res) => {
 
 })
 
-const updatePharmcyLocation = asyncHandler( async(req, res) => {
+const updateOpeningHours = asyncHandler(async (req, res) => {
 
 })
 
-const updateOpeningHours = asyncHandler( async(req, res) => {
+const updateLicenseDocument = asyncHandler(async (req, res) => {
 
 })
 
-const updateLicenseDocument = asyncHandler( async(req, res) => {
+const deletePharmacy = asyncHandler(async (req, res) => {
 
 })
 
-const deletePharmacy = asyncHandler( async(req, res) => {
-    
-})
-
-const getPharmacyById = asyncHandler( async(req, res) => {
+const getPharmacyById = asyncHandler(async (req, res) => {
 
 })
 
-const getNearbyPharmacies = asyncHandler( async(req, res) => {
+const getNearbyPharmacies = asyncHandler(async (req, res) => {
 
-}) 
+})
 
-const getAllPharmacies = asyncHandler( async(req, res) => {
+const getAllPharmacies = asyncHandler(async (req, res) => {
 
 })
 
 
-const getPendingPharmacies = asyncHandler( async(req, res) => {
+const getPendingPharmacies = asyncHandler(async (req, res) => {
 
 })
 
-const updatePharmacyStatus = asyncHandler( async(req, res) => {
+const updatePharmacyStatus = asyncHandler(async (req, res) => {
 
 })
 
-const getPharmacyDetail = asyncHandler( async(req, res) => {
+const getPharmacyDetail = asyncHandler(async (req, res) => {
 
 })
 
@@ -74,5 +171,5 @@ export {
     getAllPharmacies,
     getPendingPharmacies,
     updatePharmacyStatus,
-    getPharmacyDetail    
+    getPharmacyDetail
 }
