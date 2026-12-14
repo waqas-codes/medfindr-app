@@ -9,6 +9,6 @@ const storage = multer.diskStorage({
     }
 })
 
-export const upload = upload({
+export const upload = multer({
     storage
 })

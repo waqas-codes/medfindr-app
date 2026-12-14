@@ -1,9 +1,9 @@
-import asyncHandler from "../utils/asyncHandler";
-import { apiError } from "../utils/apiError";
-import { apiResponse } from "../utils/apiResponse";
+import asyncHandler from "../utils/asyncHandler.js";
+import { apiError } from "../utils/apiError.js";
+import { apiResponse } from "../utils/apiResponse.js";
 import { Pharmacy } from '../models/pharmacy.model.js'
 import { User } from '../models/user.model.js'
-import uploadOnCloudinary from '../utils/cloudinary.js'
+import {uploadOnCloudinary} from '../utils/cloudinary.js'
 
 const registerPharmacy = asyncHandler(async (req, res) => {
     const ownerId = req.user._id;
