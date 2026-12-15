@@ -12,7 +12,8 @@ router.post(
     "/register",
     verifyJwt,
     upload.single("licenseDocument"),
-    registerPharmacy    
+    registerPharmacy 
+    
 )
 
 

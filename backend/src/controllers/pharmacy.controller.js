@@ -3,10 +3,11 @@ import { apiError } from "../utils/apiError.js";
 import { apiResponse } from "../utils/apiResponse.js";
 import { Pharmacy } from '../models/pharmacy.model.js'
 import { User } from '../models/user.model.js'
-import {uploadOnCloudinary} from '../utils/cloudinary.js'
+import { uploadOnCloudinary } from '../utils/cloudinary.js'
 
 const registerPharmacy = asyncHandler(async (req, res) => {
     const ownerId = req.user._id;
+    console.log(ownerId)
 
     if (!ownerId) {
         throw new apiError(401, "user not found")
@@ -75,9 +76,11 @@ const registerPharmacy = asyncHandler(async (req, res) => {
 
     const uploadFile = await uploadOnCloudinary(req.file.path)
 
-    if (!uploadFile){
+    if (!uploadFile) {
         throw new apiError(500, "license document upload failed")
     }
+
+
 
     const pharmacy = await Pharmacy.create({
         owner: ownerId,
@@ -86,7 +89,7 @@ const registerPharmacy = asyncHandler(async (req, res) => {
         pharmacyPhone: pharmacyPhone.trim(),
         address: address.trim(),
         city: city.trim(),
-        provice: province.trim(),
+        province: province.trim(),
 
         location: {
             type: "Point",
@@ -99,9 +102,9 @@ const registerPharmacy = asyncHandler(async (req, res) => {
     })
 
     return res.status(201)
-    .json(
-        new apiResponse(201, pharmacy, "pharmacy registered successfully")
-    )
+        .json(
+            new apiResponse(201, pharmacy, "pharmacy registered successfully")
+        )
 })
 
 const loginPharmacy = asyncHandler(async (req, res) => {
