@@ -2,7 +2,8 @@ import { Router } from "express";
 import {upload} from "../middlewares/file.middleware.js"
 import {
     getPharmacyById,
-    registerPharmacy
+    registerPharmacy,
+    deletePharmacy
 } from '../controllers/pharmacy.controller.js'
 import { verifyJwt } from "../middlewares/auth.middleware.js";
 
@@ -23,6 +24,11 @@ router.get(
     getPharmacyById
 )
 
+router.post(
+    "/delete",
+    verifyJwt,
+    deletePharmacy
+)
 
 export default router
 

@@ -128,28 +128,48 @@ const updateLicenseDocument = asyncHandler(async (req, res) => {
 })
 
 const deletePharmacy = asyncHandler(async (req, res) => {
-
-})
-
-const getPharmacyById = asyncHandler(async (req, res) => {
-    const userId = req.user._id
-
-    if(!userId){
-        throw new apiError(401, "user does not exist")
+    // console.log(req.user_.id)
+    const ownerId = req.user._id
+    if (!ownerId) {
+        throw new apiError(401, "Unauthorized: Pharmacy owner not found");
     }
 
     const pharmacy = await Pharmacy.findOne({
-        owner: userId
+        owner: ownerId
     })
 
-    if(!pharmacy) {
+    if(!pharmacy){
+        throw new apiError(404, "Pharmacy not found");
+    }
+
+    await Pharmacy.findByIdAndDelete(pharmacy._id)
+
+    return res.status(200)
+    .json(
+        new apiResponse(200, {}, "pharmacy deleted successfully")
+    )
+})
+
+// completed
+const getPharmacyById = asyncHandler(async (req, res) => {
+    const ownerId = req.user._id
+
+    if (!ownerId) {
+        throw new apiError(401, "Unauthorized: Pharmacy owner not found");
+    }
+
+    const pharmacy = await Pharmacy.findOne({
+        owner: ownerId
+    })
+
+    if (!pharmacy) {
         throw new apiError(401, "pharamcy does not exist")
     }
     console.log(pharmacy)
     return res.status(200)
-    .json(
-        new apiResponse(200, pharmacy, "pharmacy detail get successfully")
-    )
+        .json(
+            new apiResponse(200, pharmacy, "pharmacy detail get successfully")
+        )
 })
 
 const getNearbyPharmacies = asyncHandler(async (req, res) => {
@@ -170,7 +190,7 @@ const updatePharmacyStatus = asyncHandler(async (req, res) => {
 })
 
 const getPharmacyDetail = asyncHandler(async (req, res) => {
-    
+
 })
 
 export {
