@@ -107,9 +107,9 @@ const registerPharmacy = asyncHandler(async (req, res) => {
         )
 })
 
-const loginPharmacy = asyncHandler(async (req, res) => {
+// const loginPharmacy = asyncHandler(async (req, res) => {
 
-})
+// })
 
 const updatePharmacyDetail = asyncHandler(async (req, res) => {
 
@@ -132,7 +132,24 @@ const deletePharmacy = asyncHandler(async (req, res) => {
 })
 
 const getPharmacyById = asyncHandler(async (req, res) => {
+    const userId = req.user._id
 
+    if(!userId){
+        throw new apiError(401, "user does not exist")
+    }
+
+    const pharmacy = await Pharmacy.findOne({
+        owner: userId
+    })
+
+    if(!pharmacy) {
+        throw new apiError(401, "pharamcy does not exist")
+    }
+    console.log(pharmacy)
+    return res.status(200)
+    .json(
+        new apiResponse(200, pharmacy, "pharmacy detail get successfully")
+    )
 })
 
 const getNearbyPharmacies = asyncHandler(async (req, res) => {
@@ -153,13 +170,13 @@ const updatePharmacyStatus = asyncHandler(async (req, res) => {
 })
 
 const getPharmacyDetail = asyncHandler(async (req, res) => {
-
+    
 })
 
 export {
     // pharmacy own controllers
     registerPharmacy,
-    loginPharmacy,
+    // loginPharmacy,
     updatePharmacyDetail,
     updatePharmcyLocation,
     updateOpeningHours,
